@@ -45,7 +45,7 @@ data spawned = Spawn() // the result of 'Spawn()' becomes bound by 'spawned'
 ##### Mutability
 To be able to modify bound data in Mana, you must qualify a `data` declaration with the `mut` keyword. This creates a *mutable binding*.
 
-The mutability in a mutable binding is a property of its bound data. When you modify a mutable binding, you are altering the data stored at that binding's address, rather than re-binding to new data.
+A binding is the name for exactly one address, and its mutability is a property of the binding. When you modify a mutable binding, you are altering the data stored at that binding's address, rather than re-binding to new data.
 
 In other words: altering a mutable binding has *no* intrinsic effect on storage size or location.
 ```kotlin

@@ -7,7 +7,7 @@
 
 What this means is that, for example, the output of Sigil's `Lexer` (a token stream) is a complete and valid series of tokens for Sigil's `Parser`. The parser does not need to ensure that the token stream is formatted correctly, because this is already guaranteed by the lexer.
 
-In other words, Sigil's transformation and analysis components do *not* perform any input validation or sanitation. Therefore, *if the input to any Sigil component is ill-formed, its behaviour is undefined.* 
+In other words, Sigil's components *only* perform *output* validation and sanitation. The only exception is the `Lexer`, which cannot assume that its input is correct.
 
 This is by design. It allows Sigil's components to avoid redundant verification, enabling each component to focus purely on producing a complete and valid output. 
 

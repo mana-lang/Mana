@@ -1,16 +1,13 @@
 ##### Pointers
 A *pointer* is data holding an *address*.
 
-The type of a pointer is written `*X`, where `X` describes what its address resolves to: a *data type*, or a [specialization type](Procedures.md#Specialization%20Addresses). `X` determines which operations are supported through the pointer. 
+The type of a pointer is written `*X`, where `X`, its *target-type*, describes what its address resolves to: a *data type*, or a [specialization type](Procedures.md#Specialization%20Addresses). `X` determines which operations are supported through the pointer. 
 
 A pointer has the size and alignment of `usize`. 
 
-At runtime, a pointer is *only* an address; the type it points to exists only at compile time.
+At runtime, a pointer is *only* an address; its target-type exists only at compile time.
 
 Like any data, a pointer may only be *re-pointed* if it is mutable.
-
-> [!note]
-> Pointer arithmetic is not yet specified.
 
 ##### Access
 The type of a pointer includes its *access* to the data it points to. `*T` may only *read* that data, while `mut *T` may also *write* it.
@@ -40,7 +37,9 @@ mut data writer: mut *i32 = mut &health
 
 data a: *i32 = writer           // ok
 data b: **i32 = &writer         // ok: 'b' cannot re-point 'writer'
-data c: mut **i32 = mut &writer // error: 'c' could re-point 'writer' to read-only data
+
+data c: mut **i32 = mut &writer // error: 'c' could re-point 'writer' 
+                                // to read-only data
 ```
 
 ##### Dereferencing
@@ -56,6 +55,16 @@ data reader = &health
 *writer = 5              // writes 'health'
 data total = *writer + 1 // reads 'health'
 *reader = 5              // error: 'reader' only has read access
+```
+
+When dereferencing a pointer to an address not mapped to the running program, or to data that is in an [invalid state](../Axioms.md#Bindings), the behaviour is *undefined*. Where the compiler can see it, this raises a compile error.
+```kotlin
+fn Dangling() -> *i32 {
+	data local = 5
+	return &local
+}
+
+data value = *Dangling() // error: 'local' was destroyed
 ```
 
 A [specialization](Procedures.md#Operators) of unary `operator*` allows any type to be dereferenced like a pointer.
@@ -99,10 +108,30 @@ box.address  // PlayerBox's 'address'
 box->address // the Player's 'address'
 ```
 
+##### Pointer Arithmetic
+A pointer `p` of type `*T` may be offset by a `usize` `n`: `p + n` and `p - n` yield a pointer of the same type and access, `n` elements of `T` after or before `p`. The address is computed with [integer arithmetic](Types.md#Integer%20Overflow), and overflows like it.
+```kotlin
+type F {
+	a: i32
+	b: i32
+}
+
+mut data scores: [i32, 8]
+data f = F {}
+
+data first = mut &scores[0]
+data end = first + 8        // ok: only holds an address
+*(first + 3) = 7            // writes 'scores[3]'
+
+data b = *(&f.a + 1)        // 'f.b'
+```
+
 ##### Null Address
 `null_addr` is the *only* pointer literal: an address to nothing. *Only* a *nullable* type may hold it. A nullable pointer, written as `?*T`, carries access like any other, as in `mut ?*T`.
 
-A `*T` may be used wherever a `?*T` is expected.
+A `*T` may be used wherever a `?*T` is expected. 
+
+`?&x` may be used to obtain an *address-value* of type `?*T`.
 
 The default value of `?*T` is `null_addr`, while `*T` has *no* default value, so it must always be provided, just as with [@[NoDefault]](Attributes.md) annotated fields.
 
@@ -113,6 +142,7 @@ The *null-test* operator `?` yields `true` if its operand does *not* hold `null_
 mut data health = 100
 
 data target: mut ?*i32 = mut &health
+data inferred = ?&health  // ?*i32
 
 data defaulted: ?*i32  // 'null_addr'
 
@@ -124,36 +154,113 @@ data invalid: *i32 = null_addr  // error: '*i32' cannot hold 'null_addr'
 data unknown: *i32              // error: '*i32' has no default value
 ```
 
+A `?*T` may be used wherever a `*T` is expected *only* where the compiler can see that its address is not `null_addr`.
+```kotlin
+fn Heal(target: mut *i32) {
+	*target += 10
+}
+
+mut data found: mut ?*i32 = Find()
+
+Heal(found)     // error: 'found' may hold 'null_addr'
+
+if found? {
+	Heal(found)    // ok: 'found' is not 'null_addr'
+	found = Find()
+	Heal(found)    // error: 'found' was written after its test
+}
+
+if not found? {
+	return
+}
+Heal(found)     // ok: 'found' is not 'null_addr'
+
+Heal(null_addr) // error: '*i32' cannot hold 'null_addr'
+```
+
 ##### Opaque Pointers
 A pointer written as `*` alone is *opaque*. Nothing is known about what its address resolves to, so it supports *no* operations through it. Like any pointer, it carries access, as in `mut *`, and may be nullable, as in `?*`.
 
 Any pointer may be used wherever an opaque pointer of the same or lesser access is expected.
 
-An opaque pointer is converted to another pointer type *only* through a [conversion](Types.md#Conversions), as in `(*i32)(opaque)`. The target's access may not exceed the opaque pointer's own; otherwise the conversion is a compile error. Converting it to any type other than the one it was made from, or one that type may be [copied into](#Access), is *undefined behaviour*, unless the conversion is a [reinterpretation](#Reinterpreting%20Pointers). **Sceptre** warns wherever it can detect such a conversion.
+An opaque pointer is converted to another pointer type *only* through a [conversion](Types.md#Conversions), as in `(*i32)(opaque)`. The conversion target's access may not exceed the opaque pointer's own; otherwise the conversion is a compile error. Converting it to any type other than the one it was made from, or one that type may be [copied into](#Access), is *undefined behaviour*, unless the conversion is a [reinterpretation](#Reinterpreting%20Pointers). **Sceptre** warns wherever it can detect such a conversion.
 ```kotlin
 mut data health = 100
 
-data opaque: * = &health               // an address, with read access
+data opaque: * = &health                // an address, with read access
 data opaque_writer: mut * = mut &health // with write access
 data nullable: ?* = null_addr           // nullable
 
-data value = *opaque                    // error: nothing is known about what 'opaque' resolves to
+data value = *opaque                    // error: nothing is known about 
+                                        // what 'opaque' resolves to
+										
 data reader = (*i32)(opaque_writer)     // ok: drops write access
 data writer = (mut *i32)(opaque)        // error: 'opaque' only has read access
 ```
 
 ##### Reinterpreting Pointers
-A pointer to one type is converted to a pointer to *another* type *only* through a [reinterpretation](Types.md#Reinterpretation), as in `@[Reinterpret] (*u32)(pointer)`. The result holds the *same* address.
+A pointer to one type is converted to a pointer to another type *only* through a [reinterpretation](Types.md#Reinterpretation):
 
-The target's access may not exceed the source's; otherwise the conversion is a compile error. An integer has *no* access, so a pointer reinterpreted from an integer has the access of its target type.
+`@[Reinterpret] (*u32)(some_pointer)`
 
-A read or write through a reinterpreted pointer treats the bytes at its address as data of the type it points to. Those bytes *must* be at least the size of that type, aligned for it, and, when read, a value that type can hold; otherwise the behaviour is *undefined*.
+The result holds the *same* address, but assumes a different *target-type*.
+
+A valid reinterpretation either preserves or narrows access; the access of each pointer it yields, including pointers inside composite data, is compared with:
+- the access of the source pointer, or
+- the binding at the source's address, if 
+	- no source pointer is available, and
+	- the target binding is known to the compiler 
+
+A reinterpretation that widens access is a compile error wherever the compiler can see it. Where it cannot, if an invalid form of access is attempted, the behaviour is *undefined*. 
+
+A read or write through a reinterpreted pointer treats the bytes at its address as data of its *target-type*. Those bytes *must* be at least the size of that type, aligned for it, and, when read, a value that type can hold; otherwise the behaviour is *undefined*.
 ```kotlin
 mut data health: i32 = 100
+data level: i32 = 3
 
-data bits = @[Reinterpret] (*u32)(&health)       // the same address, read as a 'u32'
-data address = @[Reinterpret] usize(&health)     // the address, as an integer
-data writer = @[Reinterpret] (mut *u32)(&health) // error: '&health' only has read access
+data bits = @[Reinterpret] (*u32)(&health)         // the same address
+                                                   // read as a 'u32'
+												   
+data address = @[Reinterpret] usize(&health)       // the address
+                                                   // as an integer
+												   
+data reader = @[Reinterpret] (*i32)(address)       // the same address
+                                                   // with read access
+												   
+data restored = @[Reinterpret] (mut *i32)(address) // ok: 'health' is mutable
+
+data writer = @[Reinterpret] (mut *u32)(&health)   // error: '&health'
+                                                   // only has read access
+
+data hidden = @[Reinterpret] usize(&level)         // the address of 'level'
+                                                   // as an integer
+											
+// error: 'level' is immutable	   
+data forged = @[Reinterpret] (mut *i32)(hidden)    
+
+
+fn Forge(raw: usize) {
+	data target = @[Reinterpret] (mut *i32)(raw) // ok: the binding is unknown
+	*target = 5                                  // undefined behaviour if
+	                                             // the binding is immutable
+}
+
+Forge(address)                                   // ok: 'health' is mutable
+Forge(hidden)                                    // undefined behaviour:
+                                                 // 'level' is immutable
+```
+```kotlin
+type Reader {
+	target: *i32
+}
+
+type Writer {
+	target: mut *i32
+}
+
+data view = Reader {&health}
+data widened = @[Reinterpret] Writer(view) // error: 'view.target' 
+                                           // has no write access
 ```
 
 ##### Strict Aliasing
@@ -177,9 +284,14 @@ type Particle {
 
 mut data particle = Particle {}
 
-data view = @[Reinterpret] (*[byte, 12])(&particle)           // ok: a read-only view
-data writer = @[Reinterpret] (mut *[byte, 12])(mut &particle) // error: 'Particle' is strict
-data fake = @[Reinterpret] (*Particle)(view)                  // error: 'Particle' is strict
+// ok: a read-only view
+data view = @[Reinterpret] (*[byte, 12])(&particle)      
+
+// error: 'Particle' is strict
+data writer = @[Reinterpret] (mut *[byte, 12])(mut &particle) 
+
+// error: 'Particle' is strict
+data fake = @[Reinterpret] (*Particle)(view)                  
 ```
 > [!note]
 > `@[StrictAliasing]` is provisional.

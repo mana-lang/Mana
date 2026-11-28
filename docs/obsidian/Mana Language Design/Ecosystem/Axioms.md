@@ -5,9 +5,7 @@ It is designed such that every rule either *is* an axiom, or follows from its ax
 
 The axioms are designed to be applied *homogeneously*: each one applies to *everything* it describes, *without* special cases.
 
-Each axiom states *invariants* and *defaults*. An invariant holds in *every* program. A default holds wherever the program writes nothing else.
-
-A default is replaced *only* by writing its replacement: with unique, specific syntax, such as `mut` or `$`, or with an *attribute*. An attribute replaces defaults for the declaration, expression or scope it annotates. Types and invariants hold under every attribute.
+Each axiom states *invariants*. Every program must uphold them. A program the compiler can see breaking one is a compile error. Where the compiler cannot see it, the behaviour is *undefined*.
 
 ##### Data
 All data has a *type*. A type describes its data's size, alignment and representation in memory. Every type has a fixed size and alignment, and the type of *all* data is known at compile time.
@@ -17,7 +15,7 @@ Types *describe* data, and operators *transform* it.
 Emergent behaviour:
 - [The `fn` keyword](Syntax%20%26%20Features/Procedures.md#The%20%60fn%60%20Keyword) declares a type and instantiates it, so a procedure is data.
 - A procedure without fields is zero bytes in size, and invoking it is [resolved from its type](Syntax%20%26%20Features/Procedures.md#Declaring%20%60fn%60).
-- At runtime, a [pointer](Syntax%20%26%20Features/Pointers.md#Pointers) is *only* an address; the type it points to exists only at compile time.
+- At runtime, a [pointer](Syntax%20%26%20Features/Pointers.md#Pointers) is *only* an address; its target-type exists only at compile time.
 - [Zero-size](Syntax%20%26%20Features/Types.md#Memory%20Layout) data occupies no storage.
 
 ##### One Value Model
@@ -36,8 +34,9 @@ Data is held by *bindings*. Data held by a binding is *bound*. All other data is
 - Unbound data is *never* copied. It becomes bound by whatever it initializes.
 - Unbound data is *immutable*, and its lifetime lasts until the end of the statement it appears in.
 - Bound data that initializes or is assigned to a binding is *copied*.
-- A binding holds data of its type from its declaration until it is invalidated or its lifetime ends.
-- Mutability is a property of bound data. A binding is *immutable*, unless declared `mut`.
+- A binding holds data of its type from its first write until it is invalidated or its lifetime ends.
+- Data is in an *invalid state* before its first write, and after it is invalidated or destroyed.
+- A binding is the name for exactly one address. Mutability is a property of the binding: a binding is *immutable*, unless declared `mut`.
 - The lifetime of a binding ends when it exits scope, and the lifetime of bound data ends with the binding holding it. Data is destroyed *exactly once*.
 
 Emergent behaviour:
@@ -74,15 +73,16 @@ Emergent behaviour:
 - Invocation through `()` *never* dereferences.
 
 ##### Access
-Data is written *only* through *write access*. Write access originates from a mutable binding, and is carried by `mut &x` and by pointers of type `mut *T`.
+Data is written *only* through *write access*. Write access originates from a mutable binding, and is carried by `mut *T` pointers.
 
-Every operation preserves or drops access.
+Data held by an immutable binding is written *only* by its initialization and destruction. Every operation on a pointer preserves or drops its access.
 
 Emergent behaviour:
 - `mut &x` [requires](Syntax%20%26%20Features/Pointers.md#Access) `x` to be mutable.
 - The data `*p` yields is mutable *only* when `p` has write access.
 - At deeper levels of indirection, write access may *only* be dropped if none of the higher levels have write access.
 - A [conversion](Syntax%20%26%20Features/Pointers.md#Opaque%20Pointers) or [reinterpretation](Syntax%20%26%20Features/Pointers.md#Reinterpreting%20Pointers) of a pointer may not exceed the access of its source.
+- A pointer [reinterpreted](Syntax%20%26%20Features/Pointers.md#Reinterpreting%20Pointers) from data that holds no pointer may *only* preserve or narrow the access of the binding it addresses, wherever the compiler can see that binding.
 - Unbound data is immutable, so `5 += position` is a compile error.
 - The `mut *This` specialization of an operator is used *only* where its result is written.
 

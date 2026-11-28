@@ -15,7 +15,7 @@ Checked builds trade performance for catching bugs where they happen.
 | Error                                           | Unchecked behaviour |
 | ----------------------------------------------- | ------------------- |
 | [Integer overflow](Types.md#Integer%20Overflow) | Wraps around        |
-| [Floating-point to integer conversion](Types.md#Conversions) out of range, or of NaN | Clamped to the range of the target type; NaN yields `0` |
+| [Floating-point to integer conversion](Types.md#Conversions) out of range, or of NaN | Clamped to the range of the conversion target; NaN yields `0` |
 | Integer division or remainder by zero           | Undefined behaviour |
 | [Dereferencing `null_addr`](Pointers.md#Null)   | Undefined behaviour |
 | [Out-of-bounds array index](Data.md#Lists)      | Undefined behaviour |

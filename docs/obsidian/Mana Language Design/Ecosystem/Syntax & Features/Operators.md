@@ -179,6 +179,8 @@ A punctuator is the inverse of an operator; a symbol where specialization would 
 - `&` 
 	- Address-of
 		- `data x = &y`
+		- `data x = mut &y`
+		- `data x = ?&y`
 - `@`
 	- Attribute
 		- `@[Inline]`

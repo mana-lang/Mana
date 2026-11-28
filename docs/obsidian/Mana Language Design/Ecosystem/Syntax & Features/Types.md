@@ -96,7 +96,7 @@ data c = @[Wrap] y - 5      // 254
 data d = @[Saturate] y - 5  // 0
 ```
 
-Both attributes apply to `+`, `-` and `*`, to signed division, where `i_min / -1` is the only operation that can overflow, and to [conversions](#Conversions) between integer types. 
+Both attributes apply to `+`, `-` and `*`, to signed division, where `i_min / -1` is the only operation that can overflow, and to [conversions](#Conversions) between integer types. `@[Saturate]` also applies to conversions from floating-point to integer types, where NaN yields `0`. 
 
 They may be placed before a single *expression*, or before a *scope* or *function*, in which case they apply to all integer arithmetic within it.
 
@@ -128,10 +128,10 @@ data invalid: Celsius = boiling // error: no implicit conversion from 'Kelvin' t
 ```
 
 Between primitives, the standard library declares the following conversion operators:
-- *Integer to integer* yields the same value. If the value is outside the range of the target type, the conversion [overflows](#Integer%20Overflow). It is implicit when the target type can hold *every* value of the source type.
+- *Integer to integer* yields the same value. If the value is outside the range of the conversion target, the conversion [overflows](#Integer%20Overflow). It is implicit when the conversion target can hold *every* value of the source type.
 - *Integer to floating-point* yields the nearest representable value. It is implicit when *every* value of the source type is represented exactly: from integers of up to 16 bits to `f32`, and of up to 32 bits to `f64`.
 - *Floating-point to floating-point* yields the nearest representable value. It is implicit from `f32` to `f64`.
-- *Floating-point to integer* discards the fraction. If the result is outside the range of the target type, or the value is NaN, the conversion traps in *checked* builds; in *unchecked* builds it is clamped to the range of the target type, and NaN yields `0`.
+- *Floating-point to integer* discards the fraction. If the result is outside the range of the conversion target, or the value is NaN, the conversion traps in *checked* builds; in *unchecked* builds it is clamped to the range of the conversion target, and NaN yields `0`.
 - *Integer to `bool`* yields `true` for any non-zero value.
 - *`bool` to integer* yields `0` or `1`.
 
@@ -176,7 +176,7 @@ data ratio: f32 = 1.5
 data bits = @[Reinterpret] u32(ratio) // the bit pattern of 'ratio'
 data wide = @[Reinterpret] u64(ratio) // error: 'f32' and 'u64' differ in size
 ```
-Reinterpreting a pointer is described in [Pointers](Pointers.md#Reinterpreting%20Pointers).
+Reinterpreting a pointer, or data that holds one, is described in [Pointers](Pointers.md#Reinterpreting%20Pointers).
 
 > [!note]
 > `@[Reinterpret]` is provisional.
