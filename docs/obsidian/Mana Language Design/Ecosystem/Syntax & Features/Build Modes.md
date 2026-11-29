@@ -27,6 +27,6 @@ Compiler flags are set per **Trove**, and apply *only* to the code written in it
 
 Such flags include:
 - *Floating-point relaxation*: floating-point operations may be fused or reordered.
-- *Primitive strict aliasing*: every primitive type is treated as [strict](Pointers.md#Strict%20Aliasing).
+- *Strict primitives*: every primitive type is treated as [strict](Pointers.md#Strict%20Types).
 
 **Sceptre** warns where code passes pointers into a Trove whose flags make assumptions about them that the calling code does not.

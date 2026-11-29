@@ -29,9 +29,9 @@ Below is a list of valid Attributes:
 - *Reinterpret*
 	- Usage: *Before* a [conversion](Types.md#Conversions)
 		- Effect: The conversion yields the bytes of its operand as its conversion target. See [Reinterpretation](Types.md#Reinterpretation).
-- *StrictAliasing*
+- *Strict*
 	- Usage: *Before* a type declaration
-		- Effect: Data of that type is *only* written as that type, or as the types of its fields. See [Strict Aliasing](Pointers.md#Strict%20Aliasing).
+		- Effect: Data of that type is *only* written as that type, or as the types of its fields. See [Strict Types](Pointers.md#Strict%20Types).
 - *Pure*
 	- Usage: *Before* function declaration
 		- Effect: Raises compile error if the function breaks any of the [pure function](Procedures.md#Pure%20Functions) rules

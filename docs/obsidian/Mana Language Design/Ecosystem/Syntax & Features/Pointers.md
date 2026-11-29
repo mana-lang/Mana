@@ -263,8 +263,8 @@ data widened = @[Reinterpret] Writer(view) // error: 'view.target'
                                            // has no write access
 ```
 
-##### Strict Aliasing
-A type annotated with `@[StrictAliasing]` is *strict*:
+##### Strict Types
+A type annotated with `@[Strict]` is *strict*:
 - Data of a strict type is *only* written as that type, or as the types of its fields.
 - A pointer to a strict type *only* points to data of that type.
 
@@ -276,7 +276,7 @@ A [reinterpretation](#Reinterpreting%20Pointers) is a compile error if:
 
 Breaking these rules by a route the compiler cannot see, such as through an opaque pointer or an integer, is *undefined behaviour*. **Sceptre** warns wherever it can detect it.
 ```kotlin
-@[StrictAliasing]
+@[Strict]
 type Particle {
 	position: Vec2
 	life: f32
@@ -294,7 +294,7 @@ data writer = @[Reinterpret] (mut *[byte, 12])(mut &particle)
 data fake = @[Reinterpret] (*Particle)(view)                  
 ```
 > [!note]
-> `@[StrictAliasing]` is provisional.
+> `@[Strict]` is provisional.
 
 ##### Aliases
 An *alias* is a binding to existing data, declared with the `alias` keyword. It is initialized with the address-of punctuator: `&x` aliases `x` with *read* access, and `mut &x` with *write* access.

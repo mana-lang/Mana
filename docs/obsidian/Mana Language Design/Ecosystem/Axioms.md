@@ -1,97 +1,97 @@
 ##### Axioms
-Mana is built on top of its **Fundamental Axioms**.
+This page defines the *axioms* of Mana: the fundamental rules of the language. 
 
-It is designed such that every rule either *is* an axiom, or follows from its axioms.
+Any rule that is not itself an axiom, *must* be derived from, or a refinement of, these axioms.
 
-The axioms are designed to be applied *homogeneously*: each one applies to *everything* it describes, *without* special cases.
+Should there be conflict between a rule and an axiom, the axiom will take precedence.
 
-Each axiom states *invariants*. Every program must uphold them. A program the compiler can see breaking one is a compile error. Where the compiler cannot see it, the behaviour is *undefined*.
+Each axiom applies *homogeneously*; to *everything* it describes, *without* exception.
 
-##### Data
+Each axiom states *invariants*: conditions that every execution of a Mana program upholds.
+
+A Mana compiler *rejects* a program if it can determine that executing any part of it *breaches* an invariant. 
+
+In a program the compiler accepts, the behaviour of an execution that breaches an invariant is *undefined*, from the point of the breach.
+
+Undefined behaviour is behaviour on which neither the axioms nor their derivative rules place any requirement, even on code emitted by a conforming compiler for a supported system.
+
+##### Memory
+*Memory* is a set of *bytes*, each holding eight *bits* and identified by a unique *address*. 
+
+*Data* is the state of an arbitrary set of bytes.
+
+A memory *read* yields the data available at a given address, at the moment the read takes place.
+
+A memory *write* replaces the data at the given address with new data.
+
+The *behaviour* of a Mana program is the data it reads and writes, in the order it reads and writes it.
+
+A *host system* is the system responsible for executing the Mana program.
+
+Memory is *mapped* to a Mana program when a host system grants control of said memory to the program, until the program relinquishes said control back to the host system, or the host system forcibly shuts down the program.
+
+A Mana program reads and writes *only* the memory mapped to it.
+
+##### Types
 All data has a *type*. A type describes its data's size, alignment and representation in memory. Every type has a fixed size and alignment, and the type of *all* data is known at compile time.
 
-Types *describe* data, and operators *transform* it.
+##### Values
+Mana has *one* value model, which applies to *every* type. 
 
-Emergent behaviour:
-- [The `fn` keyword](Syntax%20%26%20Features/Procedures.md#The%20%60fn%60%20Keyword) declares a type and instantiates it, so a procedure is data.
-- A procedure without fields is zero bytes in size, and invoking it is [resolved from its type](Syntax%20%26%20Features/Procedures.md#Declaring%20%60fn%60).
-- At runtime, a [pointer](Syntax%20%26%20Features/Pointers.md#Pointers) is *only* an address; its target-type exists only at compile time.
-- [Zero-size](Syntax%20%26%20Features/Types.md#Memory%20Layout) data occupies no storage.
-
-##### One Value Model
-Mana has *one* value model, which applies to *every* type. Initialization, assignment, copying, moving, taking addresses and operators behave the same way whether the data is a primitive, an array, a composite, a function, or a pointer.
-
-Each category of type has its own [literal](Syntax%20%26%20Features/Types.md#Values) syntax. A type name on its own is *not* a value.
-
-Emergent behaviour:
-- Data of *every* type is [default-initialized](Syntax%20%26%20Features/Data.md#Default%20Initialization) in the absence of an initializer.
-- A pointer may only be re-pointed if it is mutable, like any data.
-- The captures of a closure are [fields](Syntax%20%26%20Features/Procedures.md#Closures), initialized like any fields.
+Invariants:
+- Each category of type has its own [literal](Syntax%20%26%20Features/Types.md#Values) syntax. 
+- A type name on its own is *not* a value.
+- Initialization, assignment, copying, moving, taking addresses and operators behave the *same* way whether the data is a primitive, an array, a composite, a function, or a pointer.
 
 ##### Bindings
-Data is held by *bindings*. Data held by a binding is *bound*. All other data is *unbound*: literals, the results of invocations, moved data (`$x`) and *address-values* (`&x`).
+A binding is a name for the address of a particular instance of data.
 
+Data is held by *bindings*. Data held by a binding is *bound*. All other data is *unbound*: 
+- Literals
+- Invocation results
+- Moved data `$x`
+- *address-values* `&x`
+
+Invariants:
 - Unbound data is *never* copied. It becomes bound by whatever it initializes.
-- Unbound data is *immutable*, and its lifetime lasts until the end of the statement it appears in.
+- Unbound data is *immutable*, and its lifetime is the duration of its expressing statement.
 - Bound data that initializes or is assigned to a binding is *copied*.
-- A binding holds data of its type from its first write until it is invalidated or its lifetime ends.
-- Data is in an *invalid state* before its first write, and after it is invalidated or destroyed.
-- A binding is the name for exactly one address. Mutability is a property of the binding: a binding is *immutable*, unless declared `mut`.
-- The lifetime of a binding ends when it exits scope, and the lifetime of bound data ends with the binding holding it. Data is destroyed *exactly once*.
-
-Emergent behaviour:
-- A [parameter](Syntax%20%26%20Features/Procedures.md#Parameters) is a `data` declaration, initialized by its argument.
-- A [move](Syntax%20%26%20Features/Data.md#Assignment%20Annotation) acts on bindings: it binds data to a new binding, and leaves its source invalidated or default-initialized.
-- The result of an `operator[]` or unary `operator*` specialization that returns a pointer is [bound](Syntax%20%26%20Features/Procedures.md#Operators).
-- An [alias](Syntax%20%26%20Features/Pointers.md#Aliases) is a binding to existing data, and holds no data of its own.
+- A binding holds data of its type from its first write until it is invalidated or destroyed.
+- Its data is in an *invalid state* before its first write, and after it is invalidated or destroyed.
+- A binding is the name for *exactly one* address. 
+- Mutability is a property of bindings: they will be *immutable*, unless declared `mut`.
+- The lifetime of a binding ends when it exits scope, whereupon it will destroy its data. 
+- This destruction takes place *exactly once*.
 
 ##### Operators
-Every transformation of data is the invocation of an operator.
+Operators are responsible for data transformation.
 
-*Every* operator may be specialized. An operator is invoked *only* through its own syntax, by the language, or through a pointer to its specialization.
+Every *data transformation* is the invocation of an *operator*.
 
-A specialization defines what an operator does to *data*. What it does to *bindings* is fixed by the language.
 
-Emergent behaviour:
-- The lifecycle of data is [five operators](Syntax%20%26%20Features/Procedures.md#Lifecycle%20Operators).
-- A [conversion](Syntax%20%26%20Features/Types.md#Conversions) `T(x)` invokes `operator T`.
-- A function is an instance of a type with an `operator()` specialization.
-- A [binding operator](Syntax%20%26%20Features/Procedures.md#Freestanding%20Operators) may *only* be specialized with a receiver.
+Invariants:
+- An operator is invoked through its own syntax, by the language, or through a pointer to its specialization.
+- *Every* operator may be [specialized](Procedures.md#Operators). 
+- A *specialization* defines what an operator does to *data*. What it does to *bindings* is fixed by the language.
 
-##### As Written
-What is written is what happens.
+##### Fidelity
+The program will always reflect *exactly* what is in the source code.
 
-- Optimizations *never* affect behaviour in an observable way, other than allowing the same behaviour to execute faster.
-- Addresses and moves are *always* explicit.
-
-Emergent behaviour:
-- An [argument](Syntax%20%26%20Features/Procedures.md#Invocation%20Arguments) is passed *exactly* as written.
-- [Assignment](Syntax%20%26%20Features/Data.md#Assignment%20Semantics) copies; `#`, `&` and `$` annotate any other handling. A copy written as `#x` is *never* elided.
-- Floating-point operations are performed *exactly* as written.
-- Intended [overflow](Syntax%20%26%20Features/Types.md#Integer%20Overflow) is stated with `@[Wrap]` or `@[Saturate]`.
-- Uninitialized data is declared with `@[NoInit]`, a discarded value with `@[Discard]`, and a reinterpretation with `@[Reinterpret]`.
-- Invocation through `()` *never* dereferences.
+Invariants:
+- [Assignment](Syntax%20%26%20Features/Data.md#Assignment%20Semantics) copies by default
+- Optimizations *never* affect behaviour in an observable way, other than allowing the same behaviour to execute faster
+- Addresses are obtained explicitly, through the address-of punctuator `&x`
+- Moves are done explicitly, via the move operator `$x`
+- Should a copy be written explicitly (`#x`), this is treated as a *forced* copy, preventing copy-elision
+- Floating-point operations are performed *exactly* as written, without fast-float optimizations, and will behave the *same* way in *hot-reload* and *native* modes
+- When a default is subverted, this is stated *explicitly* via [Attributes](Attributes.md)
 
 ##### Access
 Data is written *only* through *write access*. Write access originates from a mutable binding, and is carried by `mut *T` pointers.
 
 Data held by an immutable binding is written *only* by its initialization and destruction. Every operation on a pointer preserves or drops its access.
 
-Emergent behaviour:
-- `mut &x` [requires](Syntax%20%26%20Features/Pointers.md#Access) `x` to be mutable.
-- The data `*p` yields is mutable *only* when `p` has write access.
-- At deeper levels of indirection, write access may *only* be dropped if none of the higher levels have write access.
-- A [conversion](Syntax%20%26%20Features/Pointers.md#Opaque%20Pointers) or [reinterpretation](Syntax%20%26%20Features/Pointers.md#Reinterpreting%20Pointers) of a pointer may not exceed the access of its source.
-- A pointer [reinterpreted](Syntax%20%26%20Features/Pointers.md#Reinterpreting%20Pointers) from data that holds no pointer may *only* preserve or narrow the access of the binding it addresses, wherever the compiler can see that binding.
-- Unbound data is immutable, so `5 += position` is a compile error.
-- The `mut *This` specialization of an operator is used *only* where its result is written.
-
 ##### Expected Types
 Wherever data of type `T` is expected, *any* expression producing a `T` is accepted.
 
 Data of *another* type is accepted *only* through an *implicit conversion*, and the language invokes at most *one* conversion to reach an expected type.
-
-Emergent behaviour:
-- An invocation where data of type `T` is expected is [resolved in two steps](Syntax%20%26%20Features/Types.md#Conversions).
-- A constant expression is converted at compile time, and is a compile error if its value cannot be represented in the expected type.
-- Annotating a declaration with a [signature](Syntax%20%26%20Features/Procedures.md#The%20%60fn%60%20Keyword) checks a constraint, and leaves its type unchanged.

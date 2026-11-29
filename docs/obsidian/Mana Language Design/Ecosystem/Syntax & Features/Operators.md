@@ -1,5 +1,5 @@
 ##### Operators
-An *operator* is a symbol that represents a form of data transformation. *Every* operator may be [specialized](Procedures.md#Operators).
+An *operator* is a symbol or set of symbols that represents a form of data transformation. *Every* operator may be [specialized](Procedures.md#Operators).
 
 ###### Data Operators
 A *data operator* acts *only* on the data of its operands, and yields [unbound](Data.md#Bound%20and%20Unbound%20Data) data.
