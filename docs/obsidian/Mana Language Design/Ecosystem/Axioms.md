@@ -1,5 +1,5 @@
 ##### Axioms
-This page defines the *axioms* of Mana: the fundamental rules of the language. 
+This page defines the **axioms** of Mana: the fundamental rules of the language. 
 
 Any rule that is not itself an axiom, *must* be derived from, or a refinement of, these axioms.
 
@@ -7,33 +7,41 @@ Should there be conflict between a rule and an axiom, the axiom will take preced
 
 Each axiom applies *homogeneously*; to *everything* it describes, *without* exception.
 
-Each axiom states *invariants*: conditions that every execution of a Mana program upholds.
+Each axiom states **invariants**: conditions that every execution of a Mana program upholds.
 
 A Mana compiler *rejects* a program if it can determine that executing any part of it *breaches* an invariant. 
 
+**Undefined behaviour** is behaviour on which neither the axioms nor their derivative rules place *any* requirement, even on code emitted by a conforming compiler for a supported system.
+
 In a program the compiler accepts, the behaviour of an execution that breaches an invariant is *undefined*, from the point of the breach.
 
-Undefined behaviour is behaviour on which neither the axioms nor their derivative rules place any requirement, even on code emitted by a conforming compiler for a supported system.
+Unless stated otherwise, *all* axioms describe a Mana program running on a *single* thread of execution.
 
 ##### Memory
-*Memory* is a set of *bytes*, each holding eight *bits* and identified by a unique *address*. 
+**Memory** is a set of **bytes**: logical units comprising eight **bits** (binary digits) and identified by a unique integer **address**. 
 
-*Data* is the state of an arbitrary set of bytes.
+**Data** is the *state* of an arbitrary set of bytes.
 
-A memory *read* yields the data available at a given address, at the moment the read takes place.
+An **operation** is a single step in the execution of a Mana program.
 
-A memory *write* replaces the data at the given address with new data.
+A memory **read** makes the data at a given address available to an operation.
 
-The *behaviour* of a Mana program is the data it reads and writes, in the order it reads and writes it.
+A memory **write** replaces the data at the given address with new data.
 
-A *host system* is the system responsible for executing the Mana program.
+The **behaviour** of a Mana program is the data it reads and writes, in the order it reads and writes it.
 
-Memory is *mapped* to a Mana program when a host system grants control of said memory to the program, until the program relinquishes said control back to the host system, or the host system forcibly shuts down the program.
+A **host system** is the system responsible for executing the Mana program.
+
+Memory is **mapped** to a Mana program when a host system grants control of said memory to the program, until the program relinquishes said control back to the host system, or the host system forcibly shuts down the program.
 
 A Mana program reads and writes *only* the memory mapped to it.
 
 ##### Types
-All data has a *type*. A type describes its data's size, alignment and representation in memory. Every type has a fixed size and alignment, and the type of *all* data is known at compile time.
+A **type** describes data to a Mana compiler or runtime: its **size** in bytes, its *alignment*, and what each state of its bytes represents.
+
+A type's **alignment** is the number of bytes that the address of its data is a multiple of.
+
+A read or write of data of a given type will occur in accordance with that type's given size and alignment.
 
 ##### Values
 Mana has *one* value model, which applies to *every* type. 
@@ -46,18 +54,18 @@ Invariants:
 ##### Bindings
 A binding is a name for the address of a particular instance of data.
 
-Data is held by *bindings*. Data held by a binding is *bound*. All other data is *unbound*: 
+Data is held by **bindings**. Data held by a binding is **bound**. All other data is **unbound**: 
 - Literals
 - Invocation results
 - Moved data `$x`
-- *address-values* `&x`
+- **address-values** `&x`
 
 Invariants:
 - Unbound data is *never* copied. It becomes bound by whatever it initializes.
 - Unbound data is *immutable*, and its lifetime is the duration of its expressing statement.
 - Bound data that initializes or is assigned to a binding is *copied*.
 - A binding holds data of its type from its first write until it is invalidated or destroyed.
-- Its data is in an *invalid state* before its first write, and after it is invalidated or destroyed.
+- Its data is in an **invalid state** before its first write, and after it is invalidated or destroyed.
 - A binding is the name for *exactly one* address. 
 - Mutability is a property of bindings: they will be *immutable*, unless declared `mut`.
 - The lifetime of a binding ends when it exits scope, whereupon it will destroy its data. 
@@ -72,7 +80,7 @@ Every *data transformation* is the invocation of an *operator*.
 Invariants:
 - An operator is invoked through its own syntax, by the language, or through a pointer to its specialization.
 - *Every* operator may be [specialized](Procedures.md#Operators). 
-- A *specialization* defines what an operator does to *data*. What it does to *bindings* is fixed by the language.
+- A **specialization** defines what an operator does to *data*. What it does to *bindings* is fixed by the language.
 
 ##### Fidelity
 The program will always reflect *exactly* what is in the source code.
@@ -87,7 +95,7 @@ Invariants:
 - When a default is subverted, this is stated *explicitly* via [Attributes](Attributes.md)
 
 ##### Access
-Data is written *only* through *write access*. Write access originates from a mutable binding, and is carried by `mut *T` pointers.
+Data is written *only* through **write access**. Write access originates from a mutable binding, and is carried by `mut *T` pointers.
 
 Data held by an immutable binding is written *only* by its initialization and destruction. Every operation on a pointer preserves or drops its access.
 

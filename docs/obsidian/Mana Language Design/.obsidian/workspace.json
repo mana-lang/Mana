@@ -14,7 +14,7 @@
               "type": "markdown",
               "state": {
                 "file": "Ecosystem/Axioms.md",
-                "mode": "source",
+                "mode": "preview",
                 "source": false
               },
               "icon": "lucide-file",
@@ -176,6 +176,8 @@
   },
   "active": "be831a885ad33809",
   "lastOpenFiles": [
+    "Ecosystem/Axioms.md.tmp.34965.d7c891d989d8",
+    "Ecosystem/Axioms.md.tmp.62374.d1cf5898de1e",
     "Ecosystem/Axioms.md.tmp.62374.ac332bffd90b",
     "Ecosystem/Axioms.md.tmp.62374.47105911011a",
     "Ecosystem/Axioms.md.tmp.62374.a0aeb79af660",
@@ -197,8 +199,6 @@
     "Ecosystem/Syntax & Features/Control Flow.md",
     "Ecosystem/Syntax & Features/Attributes.md",
     "Ecosystem/Syntax & Features/Pointers.md.tmp.70006.11db53d3f36e",
-    "Ecosystem/Modules/Sigil.md.tmp.70006.b29ce3b5cf67",
-    "Ecosystem/Syntax & Features/Data.md.tmp.70006.603bf6e9469e",
     "Ecosystem/Syntax & Features/Tags.md"
   ]
 }
