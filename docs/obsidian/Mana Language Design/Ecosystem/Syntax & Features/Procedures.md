@@ -35,7 +35,7 @@ The *function body* is a *scope*. A function returns a value *only* through `ret
 
 *All* valid binding names are *also* valid function names.
 ```rust
-import std.fmt
+import std.fmt as fmt
 
 fn Subtract(a, b: f32) -> f32 {
 	return a - b

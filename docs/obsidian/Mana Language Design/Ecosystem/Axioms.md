@@ -37,39 +37,50 @@ Memory is **mapped** to a Mana program when a host system grants control of said
 A Mana program reads and writes *only* the memory mapped to it.
 
 ##### Types
-A **type** describes data to a Mana compiler or runtime: its **size** in bytes, its *alignment*, and what each state of its bytes represents.
+A **type** describes data to a Mana compiler or runtime: its *size* in bytes, its *alignment*, and what each state of its bytes represents.
 
 A type's **alignment** is the number of bytes that the address of its data is a multiple of.
 
 A read or write of data of a given type will occur in accordance with that type's given size and alignment.
 
-##### Values
-Mana has *one* value model, which applies to *every* type. 
-
-Invariants:
-- Each category of type has its own [literal](Syntax%20%26%20Features/Types.md#Values) syntax. 
-- A type name on its own is *not* a value.
-- Initialization, assignment, copying, moving, taking addresses and operators behave the *same* way whether the data is a primitive, an array, a composite, a function, or a pointer.
-
 ##### Bindings
-A binding is a name for the address of a particular instance of data.
+A **binding** is a name for *one* instance of data at *one* address.
 
-Data is held by **bindings**. Data held by a binding is **bound**. All other data is **unbound**: 
-- Literals
-- Invocation results
-- Moved data `$x`
-- **address-values** `&x`
+An **instance** is data of *one* type, which is accessible throughout its lifetime.
 
-Invariants:
-- Unbound data is *never* copied. It becomes bound by whatever it initializes.
-- Unbound data is *immutable*, and its lifetime is the duration of its expressing statement.
-- Bound data that initializes or is assigned to a binding is *copied*.
-- A binding holds data of its type from its first write until it is invalidated or destroyed.
-- Its data is in an **invalid state** before its first write, and after it is invalidated or destroyed.
-- A binding is the name for *exactly one* address. 
-- Mutability is a property of bindings: they will be *immutable*, unless declared `mut`.
-- The lifetime of a binding ends when it exits scope, whereupon it will destroy its data. 
-- This destruction takes place *exactly once*.
+The **lifetime** of an instance is the span of time between its construction and destruction.
+
+An instance is **constructed** once an operation has populated it with data of its type.
+
+An instance is **destroyed** once an operation has invalidated its data.
+
+An instance **moves** when an operation relocates its data to another address.
+
+Data held by a binding is **bound**.
+
+*Mapped* data that is *not* held by a binding is **unbound**.
+
+A **temporary** is unbound data that emerges as the result of an operation.
+
+The 
+
+Binding a temporary does *not* copy it: it becomes bound by whatever it initializes, and otherwise lives until the end of the statement that produces it.
+
+A **constant** is read-only data that is available for the duration of a Mana program's execution.
+
+A **constant binding** names an alias to a constant in the source code, and exists only for a Mana compiler.
+
+Data that is not a temporary is *copied* when it initializes or is assigned to a binding.
+
+A binding holds data of its type from its first write until it is invalidated or destroyed.
+
+Its data is in an **invalid state** before its first write, and after it is invalidated or destroyed.
+
+Mutability is a property of bindings: they will be *immutable*, unless declared `mut`.
+
+The lifetime of a binding ends when it *exits* scope, whereupon it will destroy its data.
+
+This destruction takes place *exactly once*.
 
 ##### Operators
 Operators are responsible for data transformation.
