@@ -37,7 +37,7 @@ Memory is **mapped** to a Mana program when a host system grants control of said
 A Mana program reads and writes *only* the memory mapped to it.
 
 ##### Types
-A **type** describes data to a Mana compiler or runtime: its *size* in bytes, its *alignment*, and what each state of its bytes represents.
+A **type** describes the *shape* of data to a Mana compiler or runtime: its *size* in bytes, its *alignment*, and what each state of its bytes represents.
 
 A type's **alignment** is the number of bytes that the address of its data is a multiple of.
 
@@ -48,39 +48,51 @@ A **binding** is a name for *one* instance of data at *one* address.
 
 An **instance** is data of *one* type, which is accessible throughout its lifetime.
 
-The **lifetime** of an instance is the span of time between its construction and destruction.
+An instance is **initialized** once an operation has populated it with *valid* data of its type.
 
-An instance is **constructed** once an operation has populated it with data of its type.
+**Valid** data is data whereof the behaviour of a *read* is well-defined.
 
-An instance is **destroyed** once an operation has invalidated its data.
+The **lifetime** of an instance is the span of time *between* its initialization and invalidation.
 
-An instance **moves** when an operation relocates its data to another address.
+Every instance has *exactly one* lifetime; therefore, it is initialized and invalidated exactly once.
 
-Data held by a binding is **bound**.
+The data of a binding is written *only* by its initialization and invalidation, unless the binding is declared **mutable**.
 
-*Mapped* data that is *not* held by a binding is **unbound**.
+An **address-value** is an arbitrary address stored as data.
 
-A **temporary** is unbound data that emerges as the result of an operation.
+A **dereference** is an operation that reads or writes the instance at the address an address-value stores.
 
-The 
+A **pointer** is a binding whose data is an *address-value*. 
+An initialized pointer is described as "*pointing to*" said address.
 
-Binding a temporary does *not* copy it: it becomes bound by whatever it initializes, and otherwise lives until the end of the statement that produces it.
+An **owner** is a *pointer* that is responsible for the lifetime(s) of an arbitrary number of instances. 
+
+When an instance is named by a binding, its data is considered **bound**.
+
+When an owner is responsible for an instance's lifetime, its data is considered **owned**.
+
+*Mapped* data that is *neither bound nor owned* is considered **free**.
+
+An *address-value* may be declared *mutable*, which permits *writes* to the instance at its address via a dereference. This is a *mutable address-value*.
+
+A pointer whose *address-value* is mutable is a **write pointer**.
+
+A **view** is a *pointer* to a bound or owned instance.
+
+An instance **moves** when an operation *relocates* its data to another address.
+This *invalidates* all views to, and the data at, the original address.
+
+A **temporary** is an instance of *free* data that emerges as the result of an operation.
+
+Binding a temporary does *not* copy it: it becomes bound by whatever it initializes. 
+
+If a temporary is not bound, its lifetime ends with the statement that produces it.
+
+Data that is *not* a temporary is *copied* when it initializes, or is assigned to, a binding.
 
 A **constant** is read-only data that is available for the duration of a Mana program's execution.
 
 A **constant binding** names an alias to a constant in the source code, and exists only for a Mana compiler.
-
-Data that is not a temporary is *copied* when it initializes or is assigned to a binding.
-
-A binding holds data of its type from its first write until it is invalidated or destroyed.
-
-Its data is in an **invalid state** before its first write, and after it is invalidated or destroyed.
-
-Mutability is a property of bindings: they will be *immutable*, unless declared `mut`.
-
-The lifetime of a binding ends when it *exits* scope, whereupon it will destroy its data.
-
-This destruction takes place *exactly once*.
 
 ##### Operators
 Operators are responsible for data transformation.
@@ -108,7 +120,7 @@ Invariants:
 ##### Access
 Data is written *only* through **write access**. Write access originates from a mutable binding, and is carried by `mut *T` pointers.
 
-Data held by an immutable binding is written *only* by its initialization and destruction. Every operation on a pointer preserves or drops its access.
+Every operation on a pointer preserves or drops its access.
 
 ##### Expected Types
 Wherever data of type `T` is expected, *any* expression producing a `T` is accepted.
