@@ -48,13 +48,15 @@ A **binding** is a name for *one* instance of data at *one* address.
 
 An **instance** is data of *one* type, which is accessible throughout its lifetime.
 
-An instance is **initialized** once an operation has populated it with *valid* data of its type.
+An instance is **initialized** once it has been populated with bytes that are a valid representation of its type.
 
-**Valid** data is data whereof the behaviour of a *read* is well-defined.
+An instance is **invalidated** once it no longer guarantees that its bytes are a valid representation of its type.
 
 The **lifetime** of an instance is the span of time *between* its initialization and invalidation.
 
 Every instance has *exactly one* lifetime; therefore, it is initialized and invalidated exactly once.
+
+A read is well-defined when its bytes belong to an instance that has an active lifetime, and their state is one that the type being read represents.
 
 The data of a binding is written *only* by its initialization and invalidation, unless the binding is declared **mutable**.
 
@@ -65,7 +67,7 @@ A **dereference** is an operation that reads or writes the instance at the addre
 A **pointer** is a binding whose data is an *address-value*. 
 An initialized pointer is described as "*pointing to*" said address.
 
-An **owner** is a *pointer* that is responsible for the lifetime(s) of an arbitrary number of instances. 
+An **owner** is a *binding* that is responsible for the lifetime(s) of an arbitrary number of instances. 
 
 When an instance is named by a binding, its data is considered **bound**.
 
@@ -77,10 +79,10 @@ An *address-value* may be declared *mutable*, which permits *writes* to the inst
 
 A pointer whose *address-value* is mutable is a **write pointer**.
 
-A **view** is a *pointer* to a bound or owned instance.
+A **view** is a *pointer* that can only *read* the instance it points to, and does not own it.
 
 An instance **moves** when an operation *relocates* its data to another address.
-This *invalidates* all views to, and the data at, the original address.
+This *invalidates* the data at the original address.
 
 A **temporary** is an instance of *free* data that emerges as the result of an operation.
 
