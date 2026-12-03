@@ -48,15 +48,13 @@ An **instance** is data of *one* type, which is accessible throughout its lifeti
 
 An instance is **initialized** once it has been populated with bytes that are a valid representation of its type.
 
-An instance is **invalidated** once it no longer guarantees that its bytes are a valid representation of its type.
-
-The **lifetime** of an instance is the span of time *between* its initialization and invalidation.
+The **lifetime** of an instance is the span of time from its initialization to the operation that **invalidates** it.
 
 A **constant** is a read-only instance whose lifetime is the duration of a Mana program's execution.
 
 Every instance has *exactly one* lifetime; therefore, it is initialized and invalidated exactly once.
 
-A Mana program reads *only* bytes that belong to an instance with an active lifetime, in a state that the type being read represents.
+A Mana program reads *only* the bytes of instances with an active lifetime, in a state that the type being read represents.
 
 ##### Bindings
 A **binding** is a name for *one* instance of data at *one* address.
@@ -69,6 +67,10 @@ A **dereference** is an operation that reads or writes the instance at the addre
 
 A **pointer** is a binding whose data is an *address-value*. 
 An initialized pointer is described as "*pointing to*" said address.
+
+Invalidating an instance renders all address-values pointing to it **stale**.
+
+A Mana program *never* dereferences a stale address-value.
 
 An **owner** is a *binding* that is responsible for the lifetime(s) of an arbitrary number of instances. 
 
@@ -85,7 +87,6 @@ A pointer whose *address-value* is mutable is a **write pointer**.
 A **view** is a *pointer* that can only *read* the instance it points to, and does not own it.
 
 An instance **moves** when an operation *relocates* its data to another address.
-This *invalidates* the data at the original address.
 
 A **temporary** is an instance of *free* data that emerges as the result of an operation.
 
