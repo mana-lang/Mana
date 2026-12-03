@@ -43,9 +43,7 @@ A type's **alignment** is the number of bytes that the address of its data is a 
 
 A read or write of data of a given type will occur in accordance with that type's given size and alignment.
 
-##### Bindings
-A **binding** is a name for *one* instance of data at *one* address.
-
+##### Instances
 An **instance** is data of *one* type, which is accessible throughout its lifetime.
 
 An instance is **initialized** once it has been populated with bytes that are a valid representation of its type.
@@ -54,9 +52,14 @@ An instance is **invalidated** once it no longer guarantees that its bytes are a
 
 The **lifetime** of an instance is the span of time *between* its initialization and invalidation.
 
+A **constant** is a read-only instance whose lifetime is the duration of a Mana program's execution.
+
 Every instance has *exactly one* lifetime; therefore, it is initialized and invalidated exactly once.
 
-A read is well-defined when its bytes belong to an instance that has an active lifetime, and their state is one that the type being read represents.
+A Mana program reads *only* bytes that belong to an instance with an active lifetime, in a state that the type being read represents.
+
+##### Bindings
+A **binding** is a name for *one* instance of data at *one* address.
 
 The data of a binding is written *only* by its initialization and invalidation, unless the binding is declared **mutable**.
 
@@ -91,8 +94,6 @@ Binding a temporary does *not* copy it: it becomes bound by whatever it initiali
 If a temporary is not bound, its lifetime ends with the statement that produces it.
 
 Data that is *not* a temporary is *copied* when it initializes, or is assigned to, a binding.
-
-A **constant** is read-only data that is available for the duration of a Mana program's execution.
 
 A **constant binding** names an alias to a constant in the source code, and exists only for a Mana compiler.
 
