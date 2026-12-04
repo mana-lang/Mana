@@ -68,7 +68,11 @@ A **dereference** is an operation that reads or writes the instance at the addre
 A **pointer** is a binding whose data is an *address-value*. 
 An initialized pointer is described as "*pointing to*" said address.
 
-Invalidating an instance renders all address-values pointing to it **stale**.
+An instance **moves** when an operation *relocates* its data to another address.
+
+Invalidating or moving an instance renders all address-values pointing to it **stale**.
+
+An address-value obtained from a stale address-value is stale.
 
 A Mana program *never* dereferences a stale address-value.
 
@@ -85,8 +89,6 @@ An *address-value* may be declared *mutable*, which permits *writes* to the inst
 A pointer whose *address-value* is mutable is a **write pointer**.
 
 A **view** is a *pointer* that can only *read* the instance it points to, and does not own it.
-
-An instance **moves** when an operation *relocates* its data to another address.
 
 A **temporary** is an instance of *free* data that emerges as the result of an operation.
 
