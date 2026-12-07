@@ -17,12 +17,33 @@ In a program the compiler accepts, the behaviour of an execution that breaches a
 
 Unless stated otherwise, *all* axioms describe a Mana program running on a *single* thread of execution.
 
+##### Operators
+An **operator** is an abstract set (category) of transformation sequences to the program state.
+
+An operator **specialization** is an element within this set; a concrete sequence of arbitrary transformations to the program state.
+
+The execution of one of an operator's specializations is an **operation**.
+
+An operation may produce an output in the form of a value.
+
+An operation requested *explicitly* via the operator's associated syntax is an **invocation**.
+
+An invocation is an *expression*, and may be used anywhere that accepts an expression.
+
+A specialization may take an arbitrary number of **operands** as input; bindings initialized at the time of the operation.
+
+Operands may be initialized by the invoking expression, the compiler, or the specialization itself.
+
+A Mana program's **state** comprises the exact configuration of the bits of the total memory mapped to it.
+
+When a specialization contains no transformations, a Mana compiler may treat its operations as inextant.
+
+A **punctuator** carries all the same traits as an operator, with the exception that its specializations are provided by the compiler.
+
 ##### Memory
 **Memory** is a set of **bytes**: logical units comprising eight **bits** (binary digits) and identified by a unique integer **address**. 
 
 **Data** is the *state* of an arbitrary set of bytes.
-
-An **operation** is a single step in the execution of a Mana program.
 
 A memory **read** makes the data at a given address available to an operation.
 
@@ -103,17 +124,6 @@ If a temporary is not bound, its lifetime ends with the statement that produces 
 Data that is *not* a temporary is *copied* when it initializes, or is assigned to, a binding.
 
 A **constant binding** names an alias to a *constant* in the source code, and exists *only* within a Mana compiler.
-
-##### Operators
-Operators are responsible for data transformation.
-
-Every *data transformation* is the invocation of an *operator*.
-
-
-Invariants:
-- An operator is invoked through its own syntax, by the language, or through a pointer to its specialization.
-- *Every* operator may be [specialized](Procedures.md#Operators). 
-- A **specialization** defines what an operator does to *data*. What it does to *bindings* is fixed by the language.
 
 ##### Fidelity
 The program will always reflect *exactly* what is in the source code.
