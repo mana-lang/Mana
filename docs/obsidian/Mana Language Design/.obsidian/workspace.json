@@ -14,7 +14,7 @@
               "type": "markdown",
               "state": {
                 "file": "Ecosystem/Axioms.md",
-                "mode": "preview",
+                "mode": "source",
                 "source": false
               },
               "icon": "lucide-file",
@@ -83,7 +83,8 @@
       }
     ],
     "direction": "horizontal",
-    "width": 300
+    "width": 300,
+    "collapsed": true
   },
   "right": {
     "id": "13e4448f3fa47a94",
@@ -176,6 +177,7 @@
   },
   "active": "be831a885ad33809",
   "lastOpenFiles": [
+    "Ecosystem/Axioms.md.tmp.151203.41c75c02ca3a",
     "Ecosystem/Axioms.md.tmp.61997.a79072721343",
     "Ecosystem/Axioms.md.tmp.61997.e91d2ae799a4",
     "Ecosystem/Axioms.md.tmp.61997.2fe214d0bff7",
@@ -186,7 +188,6 @@
     "Ecosystem/Axioms.md.tmp.18668.ba9f1599d316",
     "Ecosystem/Axioms.md.tmp.18668.7db4de46194f",
     "Ecosystem/Axioms.md.tmp.92999.36c02b752206",
-    "Ecosystem/Axioms.md.tmp.92999.5c51de3879b4",
     "Ecosystem/Syntax & Features/Procedures.md",
     "Ecosystem/Syntax & Features/Operators.md",
     "Ecosystem/Syntax & Features/Hello World.md",

@@ -72,23 +72,27 @@ An instance **moves** when an operation *relocates* its data to another address.
 
 Invalidating or moving an instance renders all address-values pointing to it **stale**.
 
-An address-value obtained from a stale address-value is stale.
+An address-value obtained from a stale address-value is *stale*.
 
 A Mana program *never* dereferences a stale address-value.
 
 An **owner** is a *binding* that is responsible for the lifetime(s) of an arbitrary number of instances. 
 
-When an instance is named by a binding, its data is considered **bound**.
+When an instance is named by a *binding*, its data is considered **bound**.
 
 When an owner is responsible for an instance's lifetime, its data is considered **owned**.
 
 *Mapped* data that is *neither bound nor owned* is considered **free**.
 
-An *address-value* may be declared *mutable*, which permits *writes* to the instance at its address via a dereference. This is a *mutable address-value*.
+The **bounds** of an address-value are its **source**: the binding or owner it was obtained from.
 
-A pointer whose *address-value* is mutable is a **write pointer**.
+A Mana program *never* dereferences an address-value outside its bounds.
 
-A **view** is a *pointer* that can only *read* the instance it points to, and does not own it.
+An address-value may be declared *mutable*, which permits *writes* to the instance at its address via a dereference. This is a *mutable address-value*.
+
+A pointer whose address-value is *mutable* is a *write pointer*.
+
+A **view** is a non-owning *read pointer*.
 
 A **temporary** is an instance of *free* data that emerges as the result of an operation.
 
@@ -98,7 +102,7 @@ If a temporary is not bound, its lifetime ends with the statement that produces 
 
 Data that is *not* a temporary is *copied* when it initializes, or is assigned to, a binding.
 
-A **constant binding** names an alias to a constant in the source code, and exists only for a Mana compiler.
+A **constant binding** names an alias to a *constant* in the source code, and exists *only* within a Mana compiler.
 
 ##### Operators
 Operators are responsible for data transformation.
