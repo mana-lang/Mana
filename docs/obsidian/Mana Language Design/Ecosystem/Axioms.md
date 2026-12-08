@@ -26,6 +26,10 @@ The execution of one of an operator's specializations is an **operation**.
 
 An operation may produce an output in the form of a value.
 
+An **expression** is any construct in the language that evaluates to a value.
+
+A **statement** is a sequence of one or more transformations of the program state, which ends at a statement terminator.
+
 An operation requested *explicitly* via the operator's associated syntax is an **invocation**.
 
 An invocation is an *expression*, and may be used anywhere that accepts an expression.
